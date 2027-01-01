@@ -6,6 +6,7 @@ import runpy
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Self
 
 import pytest
 
@@ -19,7 +20,7 @@ class _Cur:
         self.rows = rows
         self.queries: list[str] = []
 
-    def __enter__(self) -> "_Cur":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -37,7 +38,7 @@ class _Conn:
         self.cur = _Cur(rows)
         self.closed = False
 
-    def __enter__(self) -> "_Conn":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

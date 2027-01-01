@@ -331,8 +331,9 @@ def run_recorder(recorder: _Recorder, monkeypatch: pytest.MonkeyPatch) -> _RunRe
     monkeypatch.setattr(
         extract_runner,
         "get_spark_session",
-        lambda app, sources: rec.spark_calls.append({"app": app, "sources": sources})
-        or object(),
+        lambda app, sources: (
+            rec.spark_calls.append({"app": app, "sources": sources}) or object()
+        ),
     )
     monkeypatch.setattr(
         extract_runner, "stop_spark", lambda: setattr(rec, "stopped", rec.stopped + 1)

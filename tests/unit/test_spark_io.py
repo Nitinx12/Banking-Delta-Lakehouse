@@ -6,6 +6,7 @@ import datetime as dt
 import json
 from contextlib import contextmanager
 from pathlib import Path
+from typing import ClassVar, Self
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -27,7 +28,7 @@ class _Cursor:
         self.calls: list[tuple] = []
         self.rowcount = 0
 
-    def __enter__(self) -> "_Cursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -76,7 +77,7 @@ class _MongoClient:
         self.coll = _MongoCollection(doc, count)
         self.closed = False
 
-    def __getitem__(self, name: str) -> "_MongoDB":
+    def __getitem__(self, name: str) -> _MongoDB:
         return _MongoDB(self.coll)
 
     def close(self) -> None:
@@ -563,15 +564,15 @@ class TestReaders:
             self.options: dict[str, str] = {}
             self.fmt: str | None = None
 
-        def format(self, fmt: str) -> "TestReaders._Reader":
+        def format(self, fmt: str) -> TestReaders._Reader:
             self.fmt = fmt
             return self
 
-        def option(self, key: str, value: str) -> "TestReaders._Reader":
+        def option(self, key: str, value: str) -> TestReaders._Reader:
             self.options[key] = value
             return self
 
-        def load(self) -> "TestReaders._Reader":
+        def load(self) -> TestReaders._Reader:
             return self
 
     class _Spark:
@@ -689,7 +690,7 @@ class _ArrowCursor:
         self.batches = list(batches)
         self.calls: list[str] = []
 
-    def __enter__(self) -> "_ArrowCursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -818,12 +819,12 @@ class TestReadDatabricks:
 class _PromoteCursor:
     """Serves staged/target columns and records every statement."""
 
-    def __init__(self, conn: "_PromoteConn") -> None:
+    def __init__(self, conn: _PromoteConn) -> None:
         self.conn = conn
         self.rowcount = 0
         self.calls: list[str] = []
 
-    def __enter__(self) -> "_PromoteCursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -860,7 +861,7 @@ class _PromoteConn:
 
 
 class TestPromoteStaging:
-    STAGED = [
+    STAGED: ClassVar = [
         ("id", "bigint"),
         ("payload", "text"),
         ("_batch_id", "text"),
@@ -979,15 +980,15 @@ class _WriteChain:
     def __init__(self, log: _WriteLog) -> None:
         self.log = log
 
-    def format(self, fmt: str) -> "_WriteChain":
+    def format(self, fmt: str) -> _WriteChain:
         self.log._record("format", fmt)
         return self
 
-    def option(self, key: str, value: str) -> "_WriteChain":
+    def option(self, key: str, value: str) -> _WriteChain:
         self.log._record("option", key, value)
         return self
 
-    def mode(self, mode: str) -> "_WriteChain":
+    def mode(self, mode: str) -> _WriteChain:
         self.log._record("mode", mode)
         return self
 
@@ -1002,17 +1003,17 @@ class _WriteDF:
         self.coalesced_to: int | None = None
 
     class _RDD:
-        def __init__(self, outer: "_WriteDF") -> None:
+        def __init__(self, outer: _WriteDF) -> None:
             self.outer = outer
 
         def getNumPartitions(self) -> int:
             return self.outer.partitions
 
     @property
-    def rdd(self) -> "_WriteDF._RDD":
+    def rdd(self) -> _WriteDF._RDD:
         return _WriteDF._RDD(self)
 
-    def coalesce(self, n: int) -> "_WriteDF":
+    def coalesce(self, n: int) -> _WriteDF:
         self.coalesced_to = n
         return self
 

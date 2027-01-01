@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from contextlib import contextmanager
+from typing import Self
 
 import psycopg2
 import pytest
@@ -17,12 +18,12 @@ pytestmark = pytest.mark.unit
 class _FakeCursor:
     """Cursor that records SQL and serves canned rows."""
 
-    def __init__(self, conn: "_FakeConn") -> None:
+    def __init__(self, conn: _FakeConn) -> None:
         self.conn = conn
         self.rowcount = 0
         self._rows: list = []
 
-    def __enter__(self) -> "_FakeCursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -307,11 +308,13 @@ class TestTableRuns:
         mod.finish_table_run = lambda tid, status, **k: finished.append(status)  # type: ignore[assignment]
         mod.log_error = lambda exc, **k: errors.append(exc) or 1  # type: ignore[assignment]
         try:
-            with pytest.raises(RuntimeError, match="load exploded"):
-                with mod.table_run(
+            with (
+                pytest.raises(RuntimeError, match="load exploded"),
+                mod.table_run(
                     uuid.uuid4(), {"source_schema": "s", "source_table": "t"}
-                ):
-                    raise RuntimeError("load exploded")
+                ),
+            ):
+                raise RuntimeError("load exploded")
         finally:
             mod.start_table_run, mod.finish_table_run, mod.log_error = original  # type: ignore[assignment]
 
@@ -329,11 +332,13 @@ class TestTableRuns:
         )  # type: ignore[assignment]
         mod.finish_table_run = lambda *a, **k: None  # type: ignore[assignment]
         try:
-            with pytest.raises(ValueError, match="real failure"):
-                with mod.table_run(
+            with (
+                pytest.raises(ValueError, match="real failure"),
+                mod.table_run(
                     uuid.uuid4(), {"source_schema": "s", "source_table": "t"}
-                ):
-                    raise ValueError("real failure")
+                ),
+            ):
+                raise ValueError("real failure")
         finally:
             mod.start_table_run, mod.finish_table_run, mod.log_error = original  # type: ignore[assignment]
 

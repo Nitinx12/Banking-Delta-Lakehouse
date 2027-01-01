@@ -8,6 +8,7 @@ import json
 import sys
 from decimal import Decimal
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -25,7 +26,7 @@ class _MyCursor:
         self.description = list(description)
         self.calls: list[str] = []
 
-    def __enter__(self) -> "_MyCursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -47,7 +48,7 @@ class _MyConn:
         self.data_cursor = data_cursor
         self.kinds: list = []
 
-    def __enter__(self) -> "_MyConn":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -65,7 +66,7 @@ class _MongoCollection:
     def estimated_document_count(self) -> int:
         return len(self.docs)
 
-    def find(self, flt) -> "_DocsCursor":
+    def find(self, flt) -> _DocsCursor:
         assert flt == {}
         return _DocsCursor(iter(self.docs))
 
@@ -86,7 +87,7 @@ class _MongoClient:
         self.docs = docs
         self.closed = False
 
-    def __getitem__(self, name: str) -> "_MongoDB":
+    def __getitem__(self, name: str) -> _MongoDB:
         return _MongoDB(self.docs)
 
     def close(self) -> None:
@@ -314,14 +315,12 @@ class TestRegistryAndMain:
             export_raw_csv,
             "EXPORTERS",
             {
-                "mysql_source": lambda cfg, dest, limit: calls.append(
-                    ("mysql", cfg["target_table"], dest.name, limit)
-                )
-                or 3,
-                "mongodb_source": lambda cfg, dest, limit: calls.append(
-                    ("mongo", cfg["target_table"], dest.name, limit)
-                )
-                or 4,
+                "mysql_source": lambda cfg, dest, limit: (
+                    calls.append(("mysql", cfg["target_table"], dest.name, limit)) or 3
+                ),
+                "mongodb_source": lambda cfg, dest, limit: (
+                    calls.append(("mongo", cfg["target_table"], dest.name, limit)) or 4
+                ),
             },
         )
 

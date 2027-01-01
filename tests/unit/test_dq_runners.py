@@ -7,6 +7,7 @@ import io
 import sys
 import uuid
 from pathlib import Path
+from typing import Self
 
 import pytest
 from rich.console import Console
@@ -30,10 +31,10 @@ def runner(request):
 
 
 class _Cursor:
-    def __init__(self, conn: "_Conn") -> None:
+    def __init__(self, conn: _Conn) -> None:
         self.conn = conn
 
-    def __enter__(self) -> "_Cursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

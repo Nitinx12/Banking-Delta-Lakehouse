@@ -108,7 +108,7 @@ class TestVtEnabled:
         assert make_help._vt_enabled() is True
 
 
-def _ctypes(kernel32: "_Kernel32") -> object:
+def _ctypes(kernel32: _Kernel32) -> object:
     from types import SimpleNamespace
 
     return SimpleNamespace(

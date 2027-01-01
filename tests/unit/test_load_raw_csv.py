@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import sys
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -117,10 +118,10 @@ def test_registry_entries_have_matching_contracts() -> None:
 
 
 class _Cur:
-    def __init__(self, conn: "_Conn") -> None:
+    def __init__(self, conn: _Conn) -> None:
         self.conn = conn
 
-    def __enter__(self) -> "_Cur":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -145,7 +146,7 @@ class _Conn:
         self.rollbacks = 0
         self.closed = False
 
-    def __enter__(self) -> "_Conn":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

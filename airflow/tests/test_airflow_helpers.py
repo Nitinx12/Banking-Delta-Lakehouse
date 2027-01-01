@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -17,10 +18,10 @@ from banking_airflow import audit_reader, callbacks, finalize_audit  # noqa: E40
 
 
 class _Cur:
-    def __init__(self, conn: "_Conn") -> None:
+    def __init__(self, conn: _Conn) -> None:
         self.conn = conn
 
-    def __enter__(self) -> "_Cur":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -153,7 +154,7 @@ class _BoomCur(_Cur):
     def __init__(self, boom) -> None:
         self.boom = boom
 
-    def __enter__(self) -> "_BoomCur":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

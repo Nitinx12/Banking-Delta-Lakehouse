@@ -7,6 +7,7 @@ import json
 import sys
 from collections import namedtuple
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -22,7 +23,7 @@ class _Cursor:
     def __init__(self, rows=()) -> None:
         self.rows = list(rows)
 
-    def __enter__(self) -> "_Cursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -391,7 +392,7 @@ class TestMain:
     ) -> None:
         self._registry(tmp_path, monkeypatch, [_entry()])
         monkeypatch.setattr(sync_contracts, "_columns_for", lambda e: [])
-        import contracts.validate as validate
+        from contracts import validate
 
         monkeypatch.setattr(validate, "validate_contract", lambda *a, **k: None)
 
@@ -412,7 +413,7 @@ class TestMain:
         monkeypatch.setattr(
             sync_contracts, "_build_contract", lambda e: built.append(e) or {}
         )
-        import contracts.validate as validate
+        from contracts import validate
 
         monkeypatch.setattr(validate, "validate_contract", lambda *a, **k: None)
 
@@ -430,7 +431,7 @@ class TestMain:
         monkeypatch.setattr(
             sync_contracts, "_build_contract", lambda e: {"fresh": True}
         )
-        import contracts.validate as validate
+        from contracts import validate
 
         monkeypatch.setattr(validate, "validate_contract", lambda *a, **k: None)
 
@@ -444,7 +445,7 @@ class TestMain:
         monkeypatch.setattr(
             sync_contracts, "_build_contract", lambda e: {"fresh": True}
         )
-        import contracts.validate as validate
+        from contracts import validate
 
         monkeypatch.setattr(validate, "validate_contract", lambda *a, **k: None)
 
@@ -456,7 +457,7 @@ class TestMain:
     ) -> None:
         self._registry(tmp_path, monkeypatch, [_entry()])
         monkeypatch.setattr(sync_contracts, "_build_contract", lambda e: {"bad": True})
-        import contracts.validate as validate
+        from contracts import validate
 
         def _reject(*args, **kwargs):
             raise ValueError("contract invalid")

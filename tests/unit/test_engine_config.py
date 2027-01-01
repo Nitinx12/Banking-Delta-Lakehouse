@@ -345,15 +345,15 @@ class _Builder:
         self.app_name: str | None = None
         self.master_name: str | None = None
 
-    def appName(self, name: str) -> "_Builder":
+    def appName(self, name: str) -> _Builder:
         self.app_name = name
         return self
 
-    def master(self, name: str) -> "_Builder":
+    def master(self, name: str) -> _Builder:
         self.master_name = name
         return self
 
-    def config(self, key: str, value: str) -> "_Builder":
+    def config(self, key: str, value: str) -> _Builder:
         self.configs.append((key, value))
         return self
 
