@@ -109,10 +109,9 @@ class TestSeedSource:
         monkeypatch.setattr(
             seed_watermarks,
             "seed_watermark",
-            lambda cfg, value, force: seen.append(
-                {"cfg": cfg, "value": value, "force": force}
-            )
-            or seed_result,
+            lambda cfg, value, force: (
+                seen.append({"cfg": cfg, "value": value, "force": force}) or seed_result
+            ),
         )
 
         assert seed_watermarks.seed_source(
@@ -127,8 +126,9 @@ class TestMain:
         monkeypatch.setattr(
             seed_watermarks,
             "seed_source",
-            lambda name, *, force, dry_run: calls.append((name, force, dry_run))
-            or True,
+            lambda name, *, force, dry_run: (
+                calls.append((name, force, dry_run)) or True
+            ),
         )
 
         assert seed_watermarks.main([]) == 0
@@ -142,8 +142,9 @@ class TestMain:
         monkeypatch.setattr(
             seed_watermarks,
             "seed_source",
-            lambda name, *, force, dry_run: calls.append((name, force, dry_run))
-            or True,
+            lambda name, *, force, dry_run: (
+                calls.append((name, force, dry_run)) or True
+            ),
         )
 
         assert (

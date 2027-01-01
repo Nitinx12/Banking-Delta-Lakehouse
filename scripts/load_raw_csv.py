@@ -24,11 +24,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import polars as pl  # noqa: E402
+import polars as pl
 
-from utils.config import require  # noqa: E402
-from utils.connection import get_pg_connection  # noqa: E402
-from utils.logger import get_logger  # noqa: E402
+from utils.config import require
+from utils.connection import get_pg_connection
+from utils.logger import get_logger
 
 logger = get_logger("load_raw_csv")
 

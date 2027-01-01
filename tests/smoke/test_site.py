@@ -79,7 +79,7 @@ def test_render_injects_facts_and_inlines_assets() -> None:
         re.search(
             r'<script id="site-facts" type="application/json">(.*?)</script>',
             rendered,
-            re.S,
+            re.DOTALL,
         ).group(1)
     )
 
@@ -90,7 +90,7 @@ def test_every_referenced_fact_is_defined() -> None:
         re.search(
             r'<script id="site-facts-fallback" type="application/json">(.*?)</script>',
             html,
-            re.S,
+            re.DOTALL,
         ).group(1)
     )
     main = next(s for s in _scripts(html) if s["type"] != "application/json")
@@ -116,7 +116,7 @@ def test_index_links_anchors_and_make_targets_resolve() -> None:
     assert not dead, f"dead local links: {dead}"
 
     known = set(
-        re.findall(r"^([A-Za-z0-9_-]+):", (ROOT / "Makefile").read_text(), re.M)
+        re.findall(r"^([A-Za-z0-9_-]+):", (ROOT / "Makefile").read_text(), re.MULTILINE)
     )
     used = set(re.findall(r"\bmake ([A-Za-z0-9_-]+)", html))
     assert not used - known, f"make targets not in Makefile: {sorted(used - known)}"
@@ -138,7 +138,7 @@ def test_audit_allowlist_is_read_only() -> None:
     for name, sql in site_audit.QUERIES.items():
         assert sql.startswith("select * from audit."), name
         assert not re.search(
-            r"\b(insert|update|delete|drop|truncate|alter)\b", sql, re.I
+            r"\b(insert|update|delete|drop|truncate|alter)\b", sql, re.IGNORECASE
         ), name
 
 
@@ -154,7 +154,9 @@ def test_app_serves_the_landing_page(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "Banking Delta Lakehouse" in srcdoc
     assert "__SITE_FACTS__" not in srcdoc
     facts = re.search(
-        r'<script id="site-facts" type="application/json">(.*?)</script>', srcdoc, re.S
+        r'<script id="site-facts" type="application/json">(.*?)</script>',
+        srcdoc,
+        re.DOTALL,
     )
     assert facts, "injected site-facts block is not closed"
     assert json.loads(facts.group(1))

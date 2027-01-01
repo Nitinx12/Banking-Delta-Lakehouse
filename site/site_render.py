@@ -18,13 +18,14 @@ MAX_INLINE_BYTES = 256_000
 _ASSET_RE = re.compile(r'((?:src|href)=")(assets/[\w./-]+)(")')
 _DOC_RE = re.compile(r'href="((?:[\w-]+\.md)|(?:docs|reports)/[\w./-]+)"')
 _FACTS_RE = re.compile(
-    r'(<script id="site-facts" type="application/json">)(.*?)(</script>)', re.S
+    r'(<script id="site-facts" type="application/json">)(.*?)(</script>)', re.DOTALL
 )
 _LIVE_RE = re.compile(
-    r'(<script id="live-data" type="application/json">)(.*?)(</script>)', re.S
+    r'(<script id="live-data" type="application/json">)(.*?)(</script>)', re.DOTALL
 )
 _FALLBACK_RE = re.compile(
-    r'<script id="site-facts-fallback" type="application/json">(.*?)</script>', re.S
+    r'<script id="site-facts-fallback" type="application/json">(.*?)</script>',
+    re.DOTALL,
 )
 
 
@@ -55,8 +56,10 @@ def inline_assets(html: str, root: Path) -> str:
 def rewrite_doc_links(html: str, repo_url: str = REPO_URL, branch: str = BRANCH) -> str:
     """Send repo-relative document links to GitHub; they 404 inside the iframe."""
     return _DOC_RE.sub(
-        lambda m: f'href="{repo_url}/blob/{branch}/{m.group(1)}"'
-        ' target="_blank" rel="noreferrer"',
+        lambda m: (
+            f'href="{repo_url}/blob/{branch}/{m.group(1)}"'
+            ' target="_blank" rel="noreferrer"'
+        ),
         html,
     )
 

@@ -8,6 +8,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Self
 
 import pytest
 
@@ -25,7 +26,7 @@ class _Cursor:
         self.row = row
         self.calls: list[str] = []
 
-    def __enter__(self) -> "_Cursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -46,7 +47,7 @@ class _Conn:
         self.cur = _Cursor(row)
         self.closed = False
 
-    def __enter__(self) -> "_Conn":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -213,7 +214,7 @@ class TestSmtp:
             def __init__(self, host, port, timeout) -> None:
                 assert (host, port, timeout) == ("mail.example", 587, 10)
 
-            def __enter__(self) -> "_Smtp":
+            def __enter__(self) -> Self:
                 return self
 
             def __exit__(self, *exc: object) -> None:

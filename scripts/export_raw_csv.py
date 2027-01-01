@@ -24,16 +24,16 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import pymysql.cursors  # noqa: E402  (lazy driver, same as utils.connection)
+import pymysql.cursors
 
-from utils.config import require  # noqa: E402
-from utils.connection import (  # noqa: E402
+from utils.config import require
+from utils.connection import (
     dbx_call,
     get_databricks_connection,
     get_mongo_client,
     get_mysql_connection,
 )
-from utils.logger import get_logger  # noqa: E402
+from utils.logger import get_logger
 
 logger = get_logger("export_raw_csv")
 

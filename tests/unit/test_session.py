@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from typing import Self
 
-import pytest
 import psycopg2.extras
+import pytest
 
 from src.utils import session
 
@@ -28,13 +29,13 @@ class _FakeConn:
     def close(self) -> None:
         self.closed = True
 
-    def cursor(self, cursor_factory=None) -> "_FakeCursor":
+    def cursor(self, cursor_factory=None) -> _FakeCursor:
         self.factories.append(cursor_factory)
         return _FakeCursor()
 
 
 class _FakeCursor:
-    def __enter__(self) -> "_FakeCursor":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -109,9 +110,8 @@ class TestPgTransaction:
         conn = _FakeConn()
         monkeypatch.setattr(session, "get_pg_connection", lambda name: conn)
 
-        with pytest.raises(RuntimeError, match="boom"):
-            with session.pg_transaction():
-                raise RuntimeError("boom")
+        with pytest.raises(RuntimeError, match="boom"), session.pg_transaction():
+            raise RuntimeError("boom")
 
         assert conn.committed == 0
         assert conn.rolled_back == 1
@@ -166,9 +166,8 @@ class TestMysqlCursor:
         conn = _FakeConn()
         monkeypatch.setattr(session, "get_mysql_connection", lambda: conn)
 
-        with pytest.raises(ValueError):
-            with session.mysql_cursor():
-                raise ValueError("bad row")
+        with pytest.raises(ValueError), session.mysql_cursor():
+            raise ValueError("bad row")
 
         assert conn.closed
 

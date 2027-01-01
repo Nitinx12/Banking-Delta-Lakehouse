@@ -65,8 +65,10 @@ def test_transient_failure_retries_with_capped_backoff(clock: _Clock) -> None:
     "message",
     [
         # live message for a rejected Databricks token (2026-11-05)
-        "Error during request to server: : Credential was not sent or was of an"
-        " unsupported type for this API.",
+        (
+            "Error during request to server: : Credential was not sent or was of an"
+            " unsupported type for this API."
+        ),
         "[Databricks] ERROR: HttpError 401: invalid access token",
         "HTTP 403: permission denied",
         'password authentication failed for user "postgres"',
